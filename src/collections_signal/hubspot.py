@@ -3,6 +3,7 @@
 Reruns are safe: the company is found by its NCUA charter number, and a task is created once per quarter.
 """
 from datetime import datetime, timezone
+from html import escape
 
 import requests
 
@@ -71,9 +72,10 @@ def company(a: Account, quarter: str, route: Route, brief: dict) -> dict:
 def task(a: Account, quarter: str, route: Route, brief: dict, owner_id: str) -> dict:
     subject = (f"Collections signal: call {a.name.title()}" if route.action == "rep task"
                else f"Review: is {a.name.title()} worth a rep's time?")
-    body = (f"Tier {a.tier}, {a.points} point(s), {quarter} call report.\n"
-            + "\n".join(f"- {r}" for r in a.reasons)
-            + f"\n\nWhy now: {brief['why_now']}\nOpener: {brief['opener']}\nAsk: {brief['question']}")
+    # HubSpot renders task bodies as rich text: escape everything, break lines with <br>.
+    lines = [f"Tier {a.tier}, {a.points} point(s), {quarter} call report.", *(f"- {r}" for r in a.reasons), "",
+             f"Why now: {brief['why_now']}", f"Opener: {brief['opener']}", f"Ask: {brief['question']}"]
+    body = "<br>".join(escape(line) for line in lines)
     return {"properties": {
         "hs_task_subject": subject,
         "hs_task_body": body,

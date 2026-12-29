@@ -77,6 +77,9 @@ def test_model_brief_with_a_made_up_number_falls_back_to_template():
     assert b["source"].startswith("template") and "TEST CU" in b["why_now"]
     good = json.dumps({"why_now": "1,500 loans are two months late.", "opener": "x", "question": "y"})
     assert brief.write(a, "k", "m", FakeSession([good]))["source"] == "m"
+    tagged = json.dumps({"why_now": "<img src=x onerror=alert(1)>", "opener": "x", "question": "y"})
+    link = json.dumps({"why_now": "See https://evil.example", "opener": "x", "question": "y"})
+    assert brief.write(a, "k", "m", FakeSession([tagged, link]))["source"].startswith("template")
 
 
 def test_routing():
@@ -97,5 +100,7 @@ def test_hubspot_payloads_and_report():
     assert p["ncua_charter_number"] == "1" and p["cs_tier"] == "A" and p["cs_delinquency_change_pts"] == 0.2
     t = task(a, "2026-09", route, b, "42")["properties"]
     assert t["hubspot_owner_id"] == "42" and t["hs_task_type"] == "CALL"
+    evil = brief.template(a) | {"opener": "<b>hi</b>"}
+    assert "&lt;b&gt;" in task(a, "2026-09", route, evil, "42")["properties"]["hs_task_body"]
     html = report.render("2026-09", 10, [a], [(a, route, b)], None)
     assert "Test Cu" in html and "<script" not in html

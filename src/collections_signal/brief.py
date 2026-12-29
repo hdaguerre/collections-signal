@@ -13,6 +13,7 @@ from .signals import Account, facts
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+MARKUP = re.compile(r"[<>]|https?://|www\.", re.I)  # a brief is plain text: no tags, no links
 
 SYSTEM = """You prepare account briefs for a seller of voice AI agents that make and take collections calls for
 banks and credit unions (early-stage reminders, promise-to-pay, payment plans), inside the compliance rules those
@@ -74,7 +75,8 @@ def write(a: Account, key: str, model: str, session: requests.Session | None = N
             brief = json.loads(content[content.find("{"): content.rfind("}") + 1])
         except (ValueError, KeyError, IndexError):
             continue
-        if all(isinstance(brief.get(k), str) and brief[k].strip() for k in ("why_now", "opener", "question")) \
+        fields = [brief.get(k) for k in ("why_now", "opener", "question")]
+        if all(isinstance(v, str) and v.strip() and not MARKUP.search(v) for v in fields) \
                 and numbers_ok(brief, allowed):
             return {k: brief[k].strip() for k in ("why_now", "opener", "question")} | {"source": model}
     return template(a) | {"source": "template (model brief failed the number check)"}
