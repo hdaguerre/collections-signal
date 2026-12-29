@@ -75,9 +75,11 @@ The first run downloads two quarterly zips from ncua.gov (about 8 MB each) into 
 
 ## Status
 
-8 tests pass. Report run on real data for the quarter ending September 2026, deployed as a static page. The HubSpot
-writer (companies upserted by charter number, tasks assigned to owners) is tested on its payloads; the live run
-against a test portal is next.
+8 tests pass. Report run on real data for the quarter ending September 2026, deployed as a static page. HubSpot write:
+run on 2026-12-29 against a live test portal. The first run created 13 company properties, 24 companies (one already
+existed and was updated) and 25 call tasks, each assigned to its territory owner and associated with its company. A
+second run updated the 25 companies and created no tasks. The top 25 are all tier A, so the review path (tier B) is
+covered by tests, not by this run.
 
 Built with Claude Code. I chose the signals, the cutoffs and the routing, and checked the output against the raw
 filings.
