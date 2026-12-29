@@ -79,7 +79,10 @@ The first run downloads two quarterly zips from ncua.gov (about 8 MB each) into 
 run on 2026-12-29 against a live test portal. The first run created 13 company properties, 24 companies (one already
 existed and was updated) and 25 call tasks, each assigned to its territory owner and associated with its company. A
 second run updated the 25 companies and created no tasks. The top 25 are all tier A, so the review path (tier B) is
-covered by tests, not by this run.
+covered by tests, not by this run. The tasks were then recreated once from the same run that built the live page, so
+each task's body matches the "HubSpot task" tab of its row.
+
+![The 25 call tasks in the HubSpot test portal, each associated with its credit union](docs/hubspot-tasks.png)
 
 Built with Claude Code. I chose the signals, the cutoffs and the routing, and checked the output against the raw
 filings.
