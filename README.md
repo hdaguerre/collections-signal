@@ -75,8 +75,9 @@ The first run downloads two quarterly zips from ncua.gov (about 8 MB each) into 
 
 ## Status
 
-8 tests pass. Report run on real data for the quarter ending September 2026, deployed as a static page. HubSpot
-write: see below.
+8 tests pass. Report run on real data for the quarter ending September 2026, deployed as a static page. The HubSpot
+writer (companies upserted by charter number, tasks assigned to owners) is tested on its payloads; the live run
+against a test portal is next.
 
 Built with Claude Code. I chose the signals, the cutoffs and the routing, and checked the output against the raw
 filings.
