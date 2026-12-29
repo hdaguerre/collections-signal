@@ -104,3 +104,18 @@ def test_hubspot_payloads_and_report():
     assert "&lt;b&gt;" in task(a, "2026-09", route, evil, "42")["properties"]["hs_task_body"]
     html = report.render("2026-09", 10, [a], [(a, route, b)], None)
     assert "Test Cu" in html and "<script" not in html
+
+
+def test_report_is_interactive_without_script():
+    from dataclasses import replace
+    [a] = scored()
+    west = replace(a, name="<x> cu", state="CA", delinquency_prior=None)
+    r = Routing(CONFIG)
+    shown = [(x, r.route(x), brief.template(x)) for x in (a, west)]
+    html = report.render("2026-09", 10, [a, west], shown, None)
+    assert "<script" not in html and "http" not in html
+    assert html.count("<details") == 2 and 'popovertarget="how"' in html
+    assert 'name="tab-0"' in html and 'name="tab-1"' in html
+    assert "South (1)" in html and "West (1)" in html
+    assert "&lt;X&gt;" in html and "<X>" not in html
+    assert "Collections signal: call" in html and "south@x.com" not in html
