@@ -20,7 +20,7 @@ the market Acclaim's North America team sells into: US credit unions and their c
 | AI prepares the work | Claude (Haiku, through OpenRouter) writes three lines per account: why now, an opener, a discovery question | `brief.py` |
 | Check | Code rejects any brief with a number that isn't in the filing, or with markup or links, and falls back to a template | `brief.py` |
 | Route | Tier A: a call task for the territory owner. Tier B: a review task, and a person decides | `routing.py`, `routing.json` |
-| Show | A one-page static report a revenue leader can open from a link | `report.py` |
+| Show | A one-page report a revenue leader can open from a link: each account opens to its brief, why it scored, and the HubSpot task the rep gets. HTML and CSS only, no scripts | `report.py` |
 
 ## The rules
 
@@ -75,7 +75,7 @@ The first run downloads two quarterly zips from ncua.gov (about 8 MB each) into 
 
 ## Status
 
-8 tests pass. Report run on real data for the quarter ending September 2026, deployed as a static page. HubSpot write:
+10 tests pass. Report run on real data for the quarter ending September 2026, deployed as a static page. HubSpot write:
 run on 2026-12-29 against a live test portal. The first run created 13 company properties, 24 companies (one already
 existed and was updated) and 25 call tasks, each assigned to its territory owner and associated with its company. A
 second run updated the 25 companies and created no tasks. The top 25 are all tier A, so the review path (tier B) is
