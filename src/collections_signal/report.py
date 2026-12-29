@@ -195,7 +195,7 @@ def render(quarter: str, total: int, scored: list[Account], shown: list[tuple[Ac
                  f"<li><b>Route.</b> {s.TIER_A}+ points: a call task for the territory owner in HubSpot. 1–2 points: "
                  "a review task, and a person decides. Territories by state, owners in <code>routing.json</code>.</li>"
                  "<li><b>Brief.</b> The model writes three lines from the facts; code rejects any brief with a number "
-                 "that isn't in them. Scores, tiers and routing stay in code.</li></ul>"),
+                 "that isn't in them. Scores, tiers and routing stay in code.</li><li><b>What it can't see.</b> The call report has no data on call centers, vendors or how a credit union collects today. Those are the first questions on the call.</li></ul>"),
     ])
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Collections signal · {quarter}</title>
@@ -215,7 +215,5 @@ Signal, account, score, route: the rules are in code, the brief is {briefs}.</p>
 <div class="head"><span>Tier</span><span>Credit union</span><span>Loans 2+ mo late</span><span>Delinquency, YoY</span>
 <span>Routed to</span><span></span></div></div>
 {rows}
-<p class="sub" style="margin-top:28px">What this can't see: the call report has no data on call centers, vendors or how a credit
-union collects today. Those are the first questions on the call.</p>
 {pops}
 </main></body></html>"""

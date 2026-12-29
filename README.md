@@ -75,7 +75,7 @@ The first run downloads two quarterly zips from ncua.gov (about 8 MB each) into 
 
 ## Status
 
-12 tests pass. Report run on real data for the quarter ending September 2026, deployed as a static page. HubSpot write:
+13 tests pass. Report run on real data for the quarter ending September 2026, deployed as a static page. HubSpot write:
 run on 2026-12-29 against a live test portal. The first run created 13 company properties, 24 companies (one already
 existed and was updated) and 25 call tasks, each assigned to its territory owner and associated with its company. A
 second run updated the 25 companies and created no tasks. The top 25 are all tier A, so the review path (tier B) is

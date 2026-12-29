@@ -148,3 +148,10 @@ def test_filter_and_column_heads_sit_in_the_pinned_bar():
     top, filt, head, end, row = (html.index('<div class="top">'), html.index('<div class="filter">'),
                                  html.index('<div class="head">'), html.index("</div></div>\n<details"), html.index("<details"))
     assert top < filt < head < end < row
+
+
+def test_blind_spots_live_in_the_method_popover():
+    [a] = scored()
+    html = report.render("2026-09", 10, [a], [(a, Routing(CONFIG).route(a), brief.template(a))], None)
+    assert html.count("call centers, vendors") == 1 and "margin-top:28px" not in html
+    assert html.index('id="how"') < html.index("What it can") < html.index("</div>", html.index('id="how"'))
