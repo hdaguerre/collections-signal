@@ -21,19 +21,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .q{border:1px solid #1f4e4e;background:#fff;color:#1f4e4e;border-radius:50%;width:26px;height:26px;
   font-size:14px;font-weight:700;flex:none;padding:0}
 .q:hover,.q:focus-visible{background:#1f4e4e;color:#fff}
-.bar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
-  padding:10px 0;background:rgba(246,245,241,.94);backdrop-filter:blur(6px);border-bottom:1px solid #e2e1d9}
+.top{position:sticky;top:0;z-index:5;padding-top:10px;background:rgba(246,245,241,.96);backdrop-filter:blur(6px);
+  border-bottom:1px solid #e2e1d9;margin-bottom:10px}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .bar button{text-align:left;background:#fff;border:1px solid #dcdcd4;border-radius:8px;padding:10px 14px;
   transition:border-color .15s,box-shadow .15s}
 .bar button:hover,.bar button:focus-visible{border-color:#1f4e4e;box-shadow:0 2px 8px rgba(31,78,78,.12)}
 .bar b{display:block;font-size:22px}.bar span{font-size:13px;color:#4a5a5a}
 .bar i{font-style:normal;font-size:11px;color:#1f4e4e;float:right}
-.filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:22px 0 12px;font-size:14px}
+.filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 8px;font-size:14px}
 .filter input{position:absolute;opacity:0;pointer-events:none}
 .filter label{border:1px solid #cfcfc6;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
 .filter label:hover{border-color:#1f4e4e}
 .head,.row>summary{display:grid;grid-template-columns:50px 1fr 120px 150px 130px 20px;gap:10px;align-items:center}
-.head{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5b6b6b;padding:0 14px 6px}
+.head{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5b6b6b;padding:0 14px 8px}
 .row{background:#fff;border:1px solid #dcdcd4;border-radius:8px;margin-bottom:6px;transition:border-color .15s}
 .row:hover{border-color:#9fb6b0}.row[open]{border-color:#1f4e4e;box-shadow:0 2px 10px rgba(31,78,78,.1)}
 .row>summary{list-style:none;cursor:pointer;padding:11px 14px;font-size:14px}
@@ -203,7 +204,7 @@ def render(quarter: str, total: int, scored: list[Account], shown: list[tuple[Ac
 <button class="q" popovertarget="how" aria-label="How an account gets here">?</button></h1>
 <p class="sub">Built from the public NCUA call report for the quarter ending {quarter}, every federally insured credit union.
 Signal, account, score, route: the rules are in code, the brief is {briefs}.</p>
-<div class="bar">
+<div class="top"><div class="bar">
 <button popovertarget="p-filed"><i>how?</i><b>{total:,}</b><span>credit unions filed</span></button>
 <button popovertarget="p-fit"><i>how?</i><b>{len(scored):,}</b><span>pass fit</span></button>
 <button popovertarget="p-a"><i>how?</i><b>{tier_a}</b><span>tier A: call task to the rep</span></button>
@@ -212,7 +213,7 @@ Signal, account, score, route: the rules are in code, the brief is {briefs}.</p>
 <div class="filter">{filter_html}</div>
 <p class="hint">Top {len(shown)} accounts. Open one to see the brief, why it scored, and the task the rep gets in HubSpot.</p>
 <div class="head"><span>Tier</span><span>Credit union</span><span>Loans 2+ mo late</span><span>Delinquency, YoY</span>
-<span>Routed to</span><span></span></div>
+<span>Routed to</span><span></span></div></div>
 {rows}
 <p class="sub" style="margin-top:28px">What this can't see: the call report has no data on call centers, vendors or how a credit
 union collects today. Those are the first questions on the call.</p>

@@ -139,3 +139,12 @@ def test_change_matches_the_rates_as_shown():
     assert signals.facts(same)["change_in_points"] == "0.00"
     html = report.render("2026-09", 10, [tiny], [(tiny, Routing(CONFIG).route(tiny), brief.template(tiny))], None)
     assert "-0.01 pts" in html and "-0.00" not in html
+
+
+def test_filter_and_column_heads_sit_in_the_pinned_bar():
+    [a] = scored()
+    html = report.render("2026-09", 10, [a], [(a, Routing(CONFIG).route(a), brief.template(a))], None)
+    assert ".top{position:sticky" in html and ".bar{position:sticky" not in html
+    top, filt, head, end, row = (html.index('<div class="top">'), html.index('<div class="filter">'),
+                                 html.index('<div class="head">'), html.index("</div></div>\n<details"), html.index("<details"))
+    assert top < filt < head < end < row
