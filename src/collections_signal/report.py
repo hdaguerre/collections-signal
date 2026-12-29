@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .filter input{position:absolute;opacity:0;pointer-events:none}
 .filter label{border:1px solid #cfcfc6;background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
 .filter label:hover{border-color:#1f4e4e}
-.head,.row>summary{display:grid;grid-template-columns:44px 1fr 120px 150px 130px 20px;gap:10px;align-items:center}
+.head,.row>summary{display:grid;grid-template-columns:50px 1fr 120px 150px 130px 20px;gap:10px;align-items:center}
 .head{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5b6b6b;padding:0 14px 6px}
 .row{background:#fff;border:1px solid #dcdcd4;border-radius:8px;margin-bottom:6px;transition:border-color .15s}
 .row:hover{border-color:#9fb6b0}.row[open]{border-color:#1f4e4e;box-shadow:0 2px 10px rgba(31,78,78,.1)}
@@ -43,7 +43,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .row[open]>summary::after{transform:rotate(90deg)}
 .row small{color:#5b6b6b}
 .num{font-variant-numeric:tabular-nums}
-.up{color:#a33b20;font-size:12px}.down{color:#2c6e49;font-size:12px}
+.tc{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.tc small{font-size:11px}
+.flat{color:#5b6b6b;font-size:12px}.up{color:#a33b20;font-size:12px}.down{color:#2c6e49;font-size:12px}
 .tier{font-weight:700;border-radius:4px;padding:1px 8px;justify-self:start}.A{background:#d6f0a8}.B{background:#f1e4b3}
 .chain{border-top:1px solid #ecebe4;padding:12px 14px 16px}
 .chain>input{position:absolute;opacity:0;pointer-events:none}
@@ -92,8 +93,11 @@ def _popover(pid: str, title: str, body: str) -> str:
 def _trend(a: Account) -> str:
     if a.change_pp is None:
         return ""
-    cls, arrow = ("up", "▲") if a.change_pp > 0 else ("down", "▼") if a.change_pp < 0 else ("", "")
-    return f' <span class="{cls}">{arrow} {a.change_pp:+.2f} pts</span>'
+    pp = round(a.change_pp, 2) + 0.0  # + 0.0 turns -0.0 into 0.0, so a flat year never reads "-0.00"
+    if pp == 0:
+        return ' <span class="flat">flat</span>'
+    cls, arrow = ("up", "▲") if pp > 0 else ("down", "▼")
+    return f' <span class="{cls}">{arrow} {pp:+.2f} pts</span>'
 
 
 def _task_panel(a: Account, quarter: str, route: Route, brief: dict) -> str:
@@ -119,7 +123,7 @@ def _row(i: int, t: int, a: Account, route: Route, brief: dict, quarter: str) ->
     who = "rep" if route.action == "rep task" else "review"
     return (
         f'<details class="row" data-t="{t}"><summary>'
-        f'<span class="tier {a.tier}">{a.tier}</span>'
+        f'<span class="tc"><span class="tier {a.tier}">{a.tier}</span><small>{a.points} pts</small></span>'
         f'<span><b>{escape(a.name.title())}</b><br><small>{escape(a.city.title())}, {escape(a.state)} · '
         f'{a.members:,} members</small></span>'
         f'<span class="c3 num">{a.delinquent_loans:,}</span>'

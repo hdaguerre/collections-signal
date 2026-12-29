@@ -119,3 +119,11 @@ def test_report_is_interactive_without_script():
     assert "South (1)" in html and "West (1)" in html
     assert "&lt;X&gt;" in html and "<X>" not in html
     assert "Collections signal: call" in html and "south@x.com" not in html
+
+
+def test_report_flat_trend_never_reads_minus_zero():
+    from dataclasses import replace
+    [a] = scored()
+    flat = replace(a, delinquency_prior=a.delinquency + 0.000001)
+    html = report.render("2026-09", 10, [flat], [(flat, Routing(CONFIG).route(flat), brief.template(flat))], None)
+    assert "-0.00" not in html and ">flat<" in html and "4 pts" in html
