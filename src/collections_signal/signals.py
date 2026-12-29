@@ -44,6 +44,13 @@ class Account:
             return None
         return (self.delinquency - self.delinquency_prior) * 100
 
+    @property
+    def change_shown(self) -> float | None:
+        """The change between the two rates as shown (2 decimals), so it matches a reader's own subtraction."""
+        if self.delinquency_prior is None:
+            return None
+        return round(round(self.delinquency * 100, 2) - round(self.delinquency_prior * 100, 2), 2) + 0.0  # no -0.0
+
 
 def _ratio(top: pd.Series, bottom: pd.Series) -> pd.Series:
     return (top / bottom.where(bottom > 0)).replace([np.inf, -np.inf], np.nan)
@@ -111,7 +118,7 @@ def facts(a: Account) -> dict:
         "early_stage_share": f"{a.early_share * 100:.2f}%",
         "net_charge_off_rate": f"{a.charge_off_rate * 100:.2f}%",
     }
-    if a.change_pp is not None:
+    if a.change_shown is not None:
         f["delinquency_rate_a_year_earlier"] = f"{a.delinquency_prior * 100:.2f}%"
-        f["change_in_points"] = f"{a.change_pp:+.2f}"
+        f["change_in_points"] = f"{a.change_shown:+.2f}" if a.change_shown else "0.00"
     return f

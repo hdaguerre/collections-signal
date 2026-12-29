@@ -127,3 +127,15 @@ def test_report_flat_trend_never_reads_minus_zero():
     flat = replace(a, delinquency_prior=a.delinquency + 0.000001)
     html = report.render("2026-09", 10, [flat], [(flat, Routing(CONFIG).route(flat), brief.template(flat))], None)
     assert "-0.00" not in html and ">flat<" in html and "4 pts" in html
+
+
+def test_change_matches_the_rates_as_shown():
+    from dataclasses import replace
+    [a] = scored()
+    tiny = replace(a, delinquency=0.011249, delinquency_prior=0.011251)  # shown 1.12% vs 1.13%
+    f = signals.facts(tiny)
+    assert (f["delinquency_rate"], f["delinquency_rate_a_year_earlier"], f["change_in_points"]) == ("1.12%", "1.13%", "-0.01")
+    same = replace(a, delinquency=0.0112, delinquency_prior=0.011201)
+    assert signals.facts(same)["change_in_points"] == "0.00"
+    html = report.render("2026-09", 10, [tiny], [(tiny, Routing(CONFIG).route(tiny), brief.template(tiny))], None)
+    assert "-0.01 pts" in html and "-0.00" not in html

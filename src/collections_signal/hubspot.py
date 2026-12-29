@@ -64,8 +64,8 @@ def company(a: Account, quarter: str, route: Route, brief: dict) -> dict:
         "cs_territory": route.territory,
         "cs_brief": f"Why now: {brief['why_now']}\nOpener: {brief['opener']}\nAsk: {brief['question']}",
     }
-    if a.change_pp is not None:
-        p["cs_delinquency_change_pts"] = round(a.change_pp, 2)
+    if a.change_shown is not None:
+        p["cs_delinquency_change_pts"] = a.change_shown
     return {"properties": p}
 
 

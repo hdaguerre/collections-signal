@@ -91,9 +91,9 @@ def _popover(pid: str, title: str, body: str) -> str:
 
 
 def _trend(a: Account) -> str:
-    if a.change_pp is None:
+    pp = a.change_shown
+    if pp is None:
         return ""
-    pp = round(a.change_pp, 2) + 0.0  # + 0.0 turns -0.0 into 0.0, so a flat year never reads "-0.00"
     if pp == 0:
         return ' <span class="flat">flat</span>'
     cls, arrow = ("up", "▲") if pp > 0 else ("down", "▼")
