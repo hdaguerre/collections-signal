@@ -1,0 +1,74 @@
+{
+  "_comment": "Territories by state (US Census regions). Owner emails must be HubSpot users in the portal; put real ones in routing.local.json (git-ignored), same shape. Tier A gets a call task for the territory owner; tier B gets a review task for the reviewer, who decides.",
+  "territories": {
+    "Northeast": [
+      "CT",
+      "ME",
+      "MA",
+      "NH",
+      "RI",
+      "VT",
+      "NJ",
+      "NY",
+      "PA"
+    ],
+    "Midwest": [
+      "IL",
+      "IN",
+      "MI",
+      "OH",
+      "WI",
+      "IA",
+      "KS",
+      "MN",
+      "MO",
+      "NE",
+      "ND",
+      "SD"
+    ],
+    "South": [
+      "DE",
+      "DC",
+      "FL",
+      "GA",
+      "MD",
+      "NC",
+      "SC",
+      "VA",
+      "WV",
+      "AL",
+      "KY",
+      "MS",
+      "TN",
+      "AR",
+      "LA",
+      "OK",
+      "TX",
+      "PR",
+      "VI",
+      "GU"
+    ],
+    "West": [
+      "AZ",
+      "CO",
+      "ID",
+      "MT",
+      "NV",
+      "NM",
+      "UT",
+      "WY",
+      "AK",
+      "CA",
+      "HI",
+      "OR",
+      "WA"
+    ]
+  },
+  "owners": {
+    "Northeast": "rep-northeast@example.com",
+    "Midwest": "rep-midwest@example.com",
+    "South": "rep-south@example.com",
+    "West": "rep-west@example.com"
+  },
+  "reviewer": "reviewer@example.com"
+}

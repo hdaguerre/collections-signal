@@ -1,0 +1,101 @@
+import json
+
+import pandas as pd
+import pytest
+
+from collections_signal import brief, report, signals
+from collections_signal.hubspot import company, task
+from collections_signal.routing import Routing
+
+CONFIG = {"territories": {"West": ["CA", "WA"], "South": ["TX"]},
+          "owners": {"West": "west@x.com", "South": "south@x.com"}, "reviewer": "review@x.com"}
+
+
+def frame(**over):
+    row = {"charter": "1", "name": "TEST CU", "city": "AUSTIN", "state": "TX", "assets": 2e9, "loans": 1e9,
+           "delinquent_amount": 12e6, "early_amount": 11e6, "members": 120_000, "charged_off_ytd": 7e6,
+           "recovered_ytd": 1e6, "delinquent_loans": 1_500}
+    row.update(over)
+    return pd.DataFrame([row])
+
+
+def scored(cur=None, prior=None):
+    cur = frame() if cur is None else cur
+    prior = frame(delinquent_amount=10e6) if prior is None else prior
+    return signals.accounts(signals.table(cur, prior, 9))
+
+
+def test_all_four_points_make_tier_a():
+    [a] = scored()
+    assert a.tier == "A" and a.points == 4
+    assert a.reasons[0] == "delinquency up 0.20 pts on a year earlier"
+    assert a.charge_off_rate == pytest.approx(6e6 / 1e9 * 12 / 9)
+
+
+def test_small_credit_unions_fail_fit():
+    assert scored(frame(members=49_999)) == []
+    assert scored(frame(delinquent_loans=249)) == []
+
+
+def test_one_point_is_review_tier():
+    cur = frame(charged_off_ytd=1e6, delinquent_loans=300)  # only the early-stage share scores
+    [a] = scored(cur, frame(delinquent_amount=12e6))
+    assert (a.tier, a.points) == ("B", 1)
+
+
+def test_no_points_is_dropped_and_no_prior_year_is_not_rising():
+    cur = frame(early_amount=1e6, charged_off_ytd=1e6, delinquent_loans=300)
+    assert scored(cur, frame(delinquent_amount=12e6)) == []
+    [a] = scored(frame(), frame(charter="other"))
+    assert a.change_pp is None and a.points == 3
+
+
+def test_numbers_check():
+    [a] = scored()
+    f = signals.facts(a)
+    assert brief.numbers_ok({"why_now": "1,500 late loans and 1.20% delinquency", "opener": "", "question": ""}, f)
+    assert not brief.numbers_ok({"why_now": "delinquency doubled to 2.4%", "opener": "", "question": ""}, f)
+
+
+class FakeSession:
+    def __init__(self, contents):
+        self.contents = list(contents)
+
+    def post(self, url, **kw):
+        content = self.contents.pop(0)
+        r = type("R", (), {})()
+        r.status_code = 200
+        r.json = lambda: {"choices": [{"message": {"content": content}}]}
+        r.raise_for_status = lambda: None
+        return r
+
+
+def test_model_brief_with_a_made_up_number_falls_back_to_template():
+    [a] = scored()
+    bad = json.dumps({"why_now": "Up 40% this year.", "opener": "x", "question": "y"})
+    b = brief.write(a, "k", "m", FakeSession([bad, bad]))
+    assert b["source"].startswith("template") and "TEST CU" in b["why_now"]
+    good = json.dumps({"why_now": "1,500 loans are two months late.", "opener": "x", "question": "y"})
+    assert brief.write(a, "k", "m", FakeSession([good]))["source"] == "m"
+
+
+def test_routing():
+    r = Routing(CONFIG)
+    [a] = scored()
+    assert (r.route(a).action, r.route(a).owner_email) == ("rep task", "south@x.com")
+    [far] = scored(frame(state="ZZ"))
+    assert r.route(far).action == "review"
+    with pytest.raises(ValueError):
+        Routing({**CONFIG, "territories": {"West": ["TX"], "South": ["TX"]}})
+
+
+def test_hubspot_payloads_and_report():
+    [a] = scored()
+    route = Routing(CONFIG).route(a)
+    b = brief.template(a)
+    p = company(a, "2026-09", route, b)["properties"]
+    assert p["ncua_charter_number"] == "1" and p["cs_tier"] == "A" and p["cs_delinquency_change_pts"] == 0.2
+    t = task(a, "2026-09", route, b, "42")["properties"]
+    assert t["hubspot_owner_id"] == "42" and t["hs_task_type"] == "CALL"
+    html = report.render("2026-09", 10, [a], [(a, route, b)], None)
+    assert "Test Cu" in html and "<script" not in html
